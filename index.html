@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#E11D2A" />
+<title>Alô Enfermagem</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<style>
+  :root{
+    --red:#E11D2A;
+    --red-dark:#B01421;
+    --red-soft:#FDECEE;
+    --red-soft-2:#FBE0E3;
+    --ink:#1A1A24;
+    --muted:#7A7D89;
+    --line:#EEEFF3;
+    --bg:#FFFFFF;
+    --bg-2:#FAFAFC;
+    --blue:#2563EB;
+    --blue-soft:#EAF1FF;
+    --green:#16A34A;
+    --green-soft:#E7F7EE;
+    --amber:#D97706;
+    --amber-soft:#FEF3E2;
+    --shadow:0 10px 30px rgba(225,29,42,.10);
+    --shadow-sm:0 4px 14px rgba(20,20,40,.06);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(135deg,#fff0f1,#f4f5f9);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:0;
+  }
+
+  /* ---------- iPhone 15 device frame ---------- */
+  .device{
+    position:relative;
+    width:min(390px,94vw);
+    padding:13px;
+    background:linear-gradient(150deg,#4a4d52,#1b1d21 38%,#34363b 70%,#202226);
+    border-radius:60px;
+    box-shadow:0 50px 100px rgba(0,0,0,.5),
+               0 0 0 2px rgba(255,255,255,.05),
+               inset 0 0 3px rgba(255,255,255,.25);
+  }
+  .device-screen{
+    position:relative;
+    width:100%;
+    height:min(844px,86vh);
+    background:#000;
+    border-radius:48px;
+    overflow:hidden;
+    box-shadow:inset 0 0 0 2px #000;
+  }
+  /* The actual app surface fills the screen */
+  .phone{
+    position:absolute;inset:0;
+    background:var(--bg);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  /* Side buttons */
+  .side-btn{position:absolute;background:linear-gradient(#3a3d42,#15171a);z-index:0;}
+  .b-action{left:-3px;top:104px;width:4px;height:32px;border-radius:3px 0 0 3px;}
+  .b-volup{left:-3px;top:158px;width:4px;height:54px;border-radius:3px 0 0 3px;}
+  .b-voldn{left:-3px;top:226px;width:4px;height:54px;border-radius:3px 0 0 3px;}
+  .b-power{right:-3px;top:180px;width:4px;height:92px;border-radius:0 3px 3px 0;}
+  /* Dynamic Island */
+  .dynamic-island{
+    position:absolute;top:13px;left:50%;transform:translateX(-50%);
+    width:116px;height:33px;background:#000;border-radius:18px;z-index:30;
+  }
+  .dynamic-island::after{
+    content:"";position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#2b3a4a,#000 70%);
+    box-shadow:inset 0 0 0 1px rgba(80,120,160,.4);
+  }
+  /* Status bar */
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;height:46px;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:15px 30px 0;font-size:14px;font-weight:700;color:var(--ink);
+    pointer-events:none;
+  }
+  .statusbar.light{color:#fff;}
+  .sb-right{display:flex;align-items:center;gap:6px;}
+  .sb-right svg{display:block;}
+  /* Home indicator */
+  .home-indicator{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    width:135px;height:5px;border-radius:3px;background:#1A1A24;opacity:.9;
+    z-index:25;pointer-events:none;
+  }
+  .home-indicator.light{background:#fff;opacity:.95;}
+
+  /* ---------- Screens ---------- */
+  .screen{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    background:var(--bg);
+    padding-top:46px;
+    opacity:0;visibility:hidden;
+    transform:translateX(16px);
+    transition:opacity .28s ease, transform .28s ease, visibility .28s;
+    overflow:hidden;
+  }
+  .screen.active{opacity:1;visibility:visible;transform:none;z-index:2;}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .scroll::-webkit-scrollbar{width:0;}
+  .pad{padding:20px;}
+  .pad-b{padding-bottom:110px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:12px;
+    padding:16px 20px;border-bottom:1px solid var(--line);
+    background:#fff;position:sticky;top:0;z-index:5;
+  }
+  .topbar h2{font-size:18px;margin:0;font-weight:700;flex:1;}
+  .back{
+    width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:18px;cursor:pointer;color:var(--ink);flex-shrink:0;
+  }
+  .back:active{background:var(--red-soft);}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:18px;cursor:pointer;position:relative;flex-shrink:0;
+  }
+  .icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:16px;border-radius:16px;border:none;
+    font-size:16px;font-weight:700;cursor:pointer;
+    background:var(--red);color:#fff;
+    box-shadow:var(--shadow);transition:transform .12s,filter .15s;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(.98);filter:brightness(.96);}
+  .btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red);box-shadow:none;}
+  .btn.soft{background:var(--red-soft);color:var(--red);box-shadow:none;}
+  .btn.dark{background:var(--ink);color:#fff;box-shadow:none;}
+  .btn.sm{padding:12px;font-size:14px;border-radius:13px;}
+  .btn:disabled{opacity:.5;}
+  .btn-row{display:flex;gap:10px;}
+
+  /* ---------- Forms ---------- */
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:var(--ink);}
+  .field input,.field select,.field textarea{
+    width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);
+    font-size:15px;font-family:inherit;background:var(--bg-2);color:var(--ink);
+    transition:border .15s,background .15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--red);background:#fff;
+  }
+  .field textarea{resize:none;min-height:90px;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  /* ---------- Cards ---------- */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);}
+  .card+.card{margin-top:14px;}
+
+  /* ---------- Badges ---------- */
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+  .badge.red{background:var(--red-soft);color:var(--red);}
+  .badge.blue{background:var(--blue-soft);color:var(--blue);}
+  .badge.green{background:var(--green-soft);color:var(--green);}
+  .badge.amber{background:var(--amber-soft);color:var(--amber);}
+  .badge.gray{background:#F1F2F6;color:var(--muted);}
+
+  /* ---------- Bottom nav ---------- */
+  .bottomnav{
+    position:absolute;bottom:0;left:0;right:0;z-index:6;
+    display:flex;justify-content:space-around;align-items:center;
+    background:#fff;border-top:1px solid var(--line);
+    padding:10px 8px 22px;
+  }
+  .navitem{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:10px;color:var(--muted);cursor:pointer;flex:1;font-weight:600;
+    background:none;border:none;font-family:inherit;
+  }
+  .navitem .ico{font-size:20px;line-height:1;}
+  .navitem.active{color:var(--red);}
+
+  .muted{color:var(--muted);}
+  .small{font-size:13px;}
+  .tiny{font-size:11px;}
+  h1{font-size:26px;margin:0 0 6px;font-weight:800;letter-spacing:-.5px;}
+  h3{font-size:16px;margin:0 0 10px;font-weight:700;}
+  .center{text-align:center;}
+  .row{display:flex;align-items:center;gap:12px;}
+  .between{display:flex;align-items:center;justify-content:space-between;}
+  .divider{height:1px;background:var(--line);margin:16px 0;}
+
+  /* ---------- Avatar ---------- */
+  .avatar{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--red),#ff6b76);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;}
+  .avatar.lg{width:84px;height:84px;border-radius:24px;font-size:30px;}
+
+  /* ---------- Splash ---------- */
+  #splash{
+    background:linear-gradient(160deg,var(--red),var(--red-dark));
+    align-items:center;justify-content:center;color:#fff;z-index:50;
+  }
+  .splash-logo{
+    width:140px;height:140px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:62px;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+    animation:pop .7s cubic-bezier(.18,.89,.32,1.28);
+  }
+  .splash-logo img{width:100%;height:100%;object-fit:cover;}
+  .hero-illu img{width:178px;height:178px;border-radius:50%;background:#fff;object-fit:cover;box-shadow:0 14px 36px rgba(0,0,0,.22);position:relative;z-index:1;}
+  .splash-title{font-size:30px;font-weight:800;margin-top:24px;letter-spacing:-.5px;animation:fadeUp .6s .25s both;}
+  .splash-sub{opacity:.85;margin-top:6px;animation:fadeUp .6s .4s both;}
+  .splash-loader{margin-top:40px;width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite;}
+  @keyframes pop{0%{transform:scale(.4);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Onboarding ---------- */
+  .hero-illu{
+    height:230px;border-radius:28px;
+    background:radial-gradient(120% 120% at 30% 10%,#ff8b94 0%,var(--red) 55%,var(--red-dark) 100%);
+    display:flex;align-items:center;justify-content:center;font-size:96px;color:#fff;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .hero-illu::after{content:"";position:absolute;width:200px;height:200px;background:rgba(255,255,255,.12);border-radius:50%;top:-60px;right:-50px;}
+  .benefit{display:flex;gap:12px;align-items:flex-start;padding:12px 0;}
+  .benefit .b-ico{width:42px;height:42px;border-radius:12px;background:var(--red-soft);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .benefit b{font-size:14px;}
+  .benefit p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;}
+
+  /* ---------- Plans ---------- */
+  .plan{border:2px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;transition:.15s;position:relative;margin-bottom:14px;background:#fff;}
+  .plan.sel{border-color:var(--red);background:var(--red-soft);box-shadow:var(--shadow);}
+  .plan .price{font-size:28px;font-weight:800;}
+  .plan .tag{position:absolute;top:-11px;right:16px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;}
+  .plan .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;}
+  .plan.sel .check{background:var(--red);border-color:var(--red);}
+
+  /* ---------- Stats ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow-sm);}
+  .stat .v{font-size:24px;font-weight:800;margin-top:4px;}
+  .stat .l{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .stat.accent{background:linear-gradient(150deg,var(--red),var(--red-dark));border:none;color:#fff;}
+  .stat.accent .l{color:rgba(255,255,255,.85);}
+
+  /* ---------- List items ---------- */
+  .appt{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:10px;cursor:pointer;transition:.12s;}
+  .appt:active{background:var(--bg-2);}
+  .appt.urgent{border-left:4px solid var(--red);}
+  .appt.scheduled{border-left:4px solid var(--blue);}
+  .appt .time{text-align:center;flex-shrink:0;width:54px;}
+  .appt .time b{font-size:15px;display:block;}
+  .appt .time span{font-size:10px;color:var(--muted);}
+  .appt .info{flex:1;min-width:0;}
+  .appt .info b{font-size:14.5px;}
+  .appt .info p{margin:2px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* ---------- Link / QR ---------- */
+  .linkbox{display:flex;align-items:center;gap:10px;background:var(--bg-2);border:1.5px dashed var(--red);border-radius:14px;padding:13px;}
+  .linkbox .url{flex:1;font-size:13px;font-weight:600;color:var(--red);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .qr{width:180px;height:180px;margin:0 auto;display:block;border-radius:16px;border:1px solid var(--line);padding:10px;background:#fff;}
+
+  /* ---------- Filter chips ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .chips::-webkit-scrollbar{height:0;}
+  .chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--muted);}
+  .chip.active{background:var(--red);color:#fff;border-color:var(--red);}
+
+  /* ---------- Patient public banner ---------- */
+  .pub-head{background:linear-gradient(150deg,var(--red),var(--red-dark));color:#fff;padding:26px 20px 30px;text-align:center;}
+  .pub-head .avatar{margin:0 auto 12px;background:#fff;color:var(--red);}
+
+  /* segmented */
+  .seg{display:flex;background:var(--bg-2);border:1.5px solid var(--line);border-radius:14px;padding:5px;gap:5px;}
+  .seg button{flex:1;padding:13px;border:none;border-radius:10px;background:none;font-weight:700;font-size:14px;font-family:inherit;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .seg button.sel{background:#fff;color:var(--red);box-shadow:var(--shadow-sm);}
+  .seg button.sel.urgent{color:var(--red);}
+  .seg .s{font-size:10px;font-weight:600;color:var(--muted);}
+  .seg button.sel .s{color:var(--muted);}
+
+  /* time slots */
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .slot{padding:12px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;background:#fff;}
+  .slot.sel{background:var(--red);color:#fff;border-color:var(--red);}
+  .slot.off{opacity:.35;text-decoration:line-through;pointer-events:none;}
+
+  /* days */
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .day{min-width:54px;text-align:center;padding:10px 6px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:#fff;}
+  .day.sel{background:var(--red);color:#fff;border-color:var(--red);}
+  .day b{display:block;font-size:18px;}
+  .day span{font-size:10px;}
+
+  /* pay method */
+  .paym{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;}
+  .paym.sel{border-color:var(--red);background:var(--red-soft);}
+  .paym .ico{font-size:22px;}
+
+  /* notifications */
+  .notif{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--line);}
+  .notif .nico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .notif.unread{background:var(--red-soft);}
+
+  .success-circle{width:96px;height:96px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 18px;animation:pop .5s ease;}
+
+  /* toast */
+  #toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:99;pointer-events:none;white-space:nowrap;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .summary-line{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;}
+  .summary-line.total{font-weight:800;font-size:17px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="side-btn b-action"></div>
+  <div class="side-btn b-volup"></div>
+  <div class="side-btn b-voldn"></div>
+  <div class="side-btn b-power"></div>
+  <div class="device-screen">
+
+    <div class="dynamic-island"></div>
+
+    <div class="statusbar light" id="statusbar">
+      <span class="sb-time">9:41</span>
+      <span class="sb-right">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.4l2-2.5a3.1 3.1 0 0 0-4 0l2 2.5z"/><path d="M8 7c1.7 0 3.3.6 4.5 1.7l1.3-1.6A9 9 0 0 0 8 4.7 9 9 0 0 0 2.2 7.1L3.5 8.7A6.8 6.8 0 0 1 8 7z" opacity=".9"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="22" height="11.8" rx="3.2" stroke="currentColor" stroke-opacity=".5"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="1.6" fill="currentColor"/><rect x="24" y="4" width="2.4" height="5" rx="1.2" fill="currentColor" fill-opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <div class="home-indicator light" id="homeIndicator"></div>
+
+    <div class="phone" id="app">
+
+  <!-- ============ SPLASH ============ -->
+  <section class="screen active" id="splash">
+    <div class="splash-logo"><img src="logo.png" alt="Alô Enfermagem" onerror="this.parentNode.textContent='🩺'"></div>
+    <div class="splash-title">Alô Enfermagem</div>
+    <div class="splash-sub">Cuidar ficou mais simples</div>
+    <div class="splash-loader"></div>
+  </section>
+
+  <!-- ============ ONBOARDING ============ -->
+  <section class="screen" id="onboarding">
+    <div class="scroll pad">
+      <div class="hero-illu"><img src="logo.png" alt="Alô Enfermagem" onerror="this.parentNode.textContent='🩺'"></div>
+      <div style="margin-top:22px">
+        <h1>Bem-vindo(a) ao<br>Alô Enfermagem</h1>
+        <p class="muted small">Sua plataforma para atender, organizar e crescer. Receba pacientes pelo seu link e automatize tudo.</p>
+      </div>
+      <div style="margin-top:10px">
+        <div class="benefit">
+          <div class="b-ico">🔗</div>
+          <div><b>Link personalizado</b><p>Compartilhe seu link e receba solicitações de atendimento direto no app.</p></div>
+        </div>
+        <div class="benefit">
+          <div class="b-ico">⚡</div>
+          <div><b>Automação de atendimento</b><p>Triagem, agendamento e pagamento acontecem sozinhos, 24h por dia.</p></div>
+        </div>
+        <div class="benefit">
+          <div class="b-ico">👥</div>
+          <div><b>Gestão de pacientes</b><p>Histórico, agenda e finanças num só lugar, na palma da mão.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line);background:#fff">
+      <button class="btn" onclick="go('cadastro')">Criar Conta</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="go('dashboard')">Já tenho conta</button>
+    </div>
+  </section>
+
+  <!-- ============ CADASTRO ============ -->
+  <section class="screen" id="cadastro">
+    <div class="topbar"><button class="back" onclick="go('onboarding')">‹</button><h2>Criar conta</h2></div>
+    <div class="scroll pad">
+      <p class="muted small" style="margin-top:0">Preencha seus dados para começar. Leva menos de 2 minutos.</p>
+      <div class="field"><label>Nome completo</label><input value="Maria Silva" placeholder="Seu nome"></div>
+      <div class="field"><label>COREN</label><input value="COREN-SP 123.456" placeholder="COREN-UF 000.000"></div>
+      <div class="two-col">
+        <div class="field"><label>Telefone</label><input value="(11) 98888-1234" placeholder="(00) 00000-0000"></div>
+        <div class="field"><label>Especialidade</label><input value="Geral" placeholder="Ex: Geral"></div>
+      </div>
+      <div class="field"><label>E-mail</label><input value="maria@email.com" placeholder="voce@email.com"></div>
+      <div class="field"><label>Senha</label><input type="password" value="123456" placeholder="••••••"></div>
+      <p class="tiny muted">Ao criar a conta você concorda com os Termos de Uso e a Política de Privacidade.</p>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)">
+      <button class="btn" onclick="go('planos')">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ============ PLANOS ============ -->
+  <section class="screen" id="planos">
+    <div class="topbar"><button class="back" onclick="go('cadastro')">‹</button><h2>Escolha seu plano</h2></div>
+    <div class="scroll pad pad-b">
+      <p class="muted small" style="margin-top:0">Comece com 7 dias grátis. Cancele quando quiser.</p>
+
+      <div class="plan" data-plan="mensal" onclick="selPlan(this)">
+        <div class="between">
+          <div>
+            <b>Mensal</b>
+            <div class="price">R$ 49<span style="font-size:14px;font-weight:600;color:var(--muted)">/mês</span></div>
+            <p class="tiny muted" style="margin:4px 0 0">Flexível, sem fidelidade</p>
+          </div>
+          <div class="check">✓</div>
+        </div>
+      </div>
+
+      <div class="plan sel" data-plan="trimestral" onclick="selPlan(this)">
+        <div class="tag">POPULAR</div>
+        <div class="between">
+          <div>
+            <b>Trimestral</b>
+            <div class="price">R$ 39<span style="font-size:14px;font-weight:600;color:var(--muted)">/mês</span></div>
+            <p class="tiny muted" style="margin:4px 0 0">R$ 117 a cada 3 meses · economize 20%</p>
+          </div>
+          <div class="check">✓</div>
+        </div>
+      </div>
+
+      <div class="plan" data-plan="anual" onclick="selPlan(this)">
+        <div class="tag" style="background:var(--green)">MELHOR PREÇO</div>
+        <div class="between">
+          <div>
+            <b>Anual</b>
+            <div class="price">R$ 29<span style="font-size:14px;font-weight:600;color:var(--muted)">/mês</span></div>
+            <p class="tiny muted" style="margin:4px 0 0">R$ 348 por ano · economize 40%</p>
+          </div>
+          <div class="check">✓</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:6px">
+        <h3 style="margin-bottom:8px">Todos os planos incluem</h3>
+        <p class="small" style="margin:5px 0">✓ Link personalizado + QR Code</p>
+        <p class="small" style="margin:5px 0">✓ Agendamentos e atendimentos ilimitados</p>
+        <p class="small" style="margin:5px 0">✓ Automação por WhatsApp</p>
+        <p class="small" style="margin:5px 0">✓ Relatórios financeiros</p>
+      </div>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)">
+      <button class="btn" onclick="go('assinaturaOk')">Assinar agora</button>
+    </div>
+  </section>
+
+  <!-- ============ ASSINATURA OK (mock pagamento) ============ -->
+  <section class="screen" id="assinaturaOk">
+    <div class="scroll pad center" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="success-circle">✓</div>
+      <h1>Assinatura ativada!</h1>
+      <p class="muted">Seu plano <b id="planName">Trimestral</b> está ativo. Bem-vinda ao Alô Enfermagem, Maria!</p>
+      <button class="btn" style="margin-top:24px" onclick="go('dashboard')">Ir para o painel</button>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="screen" id="dashboard">
+    <div class="topbar">
+      <div class="avatar">MS</div>
+      <div style="flex:1">
+        <div class="tiny muted">Bom dia,</div>
+        <h2 style="font-size:16px">Maria Silva</h2>
+      </div>
+      <button class="icon-btn" onclick="go('notificacoes')">🔔<span class="dot"></span></button>
+      <button class="icon-btn" onclick="go('perfil')">⚙️</button>
+    </div>
+    <div class="scroll pad pad-b">
+      <div class="stat-grid">
+        <div class="stat accent"><div class="l">Agendamentos hoje</div><div class="v">8</div></div>
+        <div class="stat"><div class="l">Pacientes atendidos</div><div class="v">142</div></div>
+        <div class="stat"><div class="l">Receita do mês</div><div class="v">R$ 6.4k</div></div>
+        <div class="stat"><div class="l">Taxa conversão</div><div class="v">73%</div></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="between"><h3 style="margin:0">Seu link</h3><span class="badge green">● Ativo</span></div>
+        <div class="linkbox" style="margin-top:12px">
+          <span class="url">aloenfermagem.com/maria-silva</span>
+          <button class="icon-btn" style="width:36px;height:36px" onclick="copyLink()">📋</button>
+        </div>
+        <button class="btn soft sm" style="margin-top:10px" onclick="go('meulink')">Ver meu link e QR Code</button>
+      </div>
+
+      <div class="between" style="margin-top:20px;margin-bottom:10px">
+        <h3 style="margin:0">Próximos agendamentos</h3>
+        <span class="small" style="color:var(--red);font-weight:700;cursor:pointer" onclick="go('agendamentos')">Ver todos</span>
+      </div>
+
+      <div class="appt urgent" onclick="go('detalhe')">
+        <div class="time"><b>Agora</b><span>Urgência</span></div>
+        <div class="info"><b>João Pereira</b><p>Dor abdominal intensa</p></div>
+        <span class="badge red">Urgente</span>
+      </div>
+      <div class="appt scheduled" onclick="go('detalhe')">
+        <div class="time"><b>10:30</b><span>Hoje</span></div>
+        <div class="info"><b>Ana Costa</b><p>Curativo pós-operatório</p></div>
+        <span class="badge blue">Agendado</span>
+      </div>
+      <div class="appt scheduled" onclick="go('detalhe')">
+        <div class="time"><b>14:00</b><span>Hoje</span></div>
+        <div class="info"><b>Carlos Lima</b><p>Aplicação de medicação</p></div>
+        <span class="badge amber">Pendente</span>
+      </div>
+    </div>
+
+    <nav class="bottomnav">
+      <button class="navitem active" onclick="go('dashboard')"><span class="ico">🏠</span>Início</button>
+      <button class="navitem" onclick="go('agendamentos')"><span class="ico">📅</span>Agenda</button>
+      <button class="navitem" onclick="go('meulink')"><span class="ico">🔗</span>Meu Link</button>
+      <button class="navitem" onclick="go('relatorios')"><span class="ico">📊</span>Relatórios</button>
+      <button class="navitem" onclick="go('perfil')"><span class="ico">👤</span>Perfil</button>
+    </nav>
+  </section>
+
+  <!-- ============ MEU LINK ============ -->
+  <section class="screen" id="meulink">
+    <div class="topbar"><button class="back" onclick="go('dashboard')">‹</button><h2>Meu link</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="card center">
+        <p class="muted small" style="margin-top:0">Aponte a câmera ou compartilhe o link</p>
+        <div id="qrSlot"></div>
+        <div class="linkbox" style="margin-top:16px">
+          <span class="url">aloenfermagem.com/maria-silva</span>
+          <button class="icon-btn" style="width:36px;height:36px" onclick="copyLink()">📋</button>
+        </div>
+        <button class="btn" style="margin-top:12px" onclick="copyLink()">📋 Copiar link</button>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn dark sm" onclick="toast('Compartilhando no Instagram…')">📸 Instagram</button>
+          <button class="btn sm" style="background:#25D366" onclick="toast('Compartilhando no WhatsApp…')">💬 WhatsApp</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px">Como os pacientes verão</h3>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="pub-head" style="padding:20px">
+          <div class="avatar">MS</div>
+          <b style="font-size:17px;display:block">Maria Silva</b>
+          <div class="tiny" style="opacity:.9">Enfermeira · COREN-SP 123.456</div>
+          <div style="margin-top:6px"><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">⭐ 4.9 · 142 atendimentos</span></div>
+        </div>
+        <div class="pad">
+          <button class="btn sm" onclick="go('pacForm')">Solicitar atendimento</button>
+          <p class="tiny muted center" style="margin:10px 0 0">Pré-visualização da página pública</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AGENDAMENTOS ============ -->
+  <section class="screen" id="agendamentos">
+    <div class="topbar"><button class="back" onclick="go('dashboard')">‹</button><h2>Agendamentos</h2><button class="icon-btn">🔎</button></div>
+    <div class="scroll pad pad-b">
+      <div class="chips" style="margin-bottom:14px">
+        <div class="chip active" onclick="filterChip(this)">Todos</div>
+        <div class="chip" onclick="filterChip(this)">Pendentes</div>
+        <div class="chip" onclick="filterChip(this)">Confirmados</div>
+        <div class="chip" onclick="filterChip(this)">Concluídos</div>
+        <div class="chip" onclick="filterChip(this)">Hoje</div>
+      </div>
+
+      <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Urgências</div>
+      <div class="appt urgent" onclick="go('detalhe')">
+        <div class="time"><b>Agora</b><span>!</span></div>
+        <div class="info"><b>João Pereira</b><p>Dor abdominal intensa · 34 anos</p></div>
+        <span class="badge red">Urgente</span>
+      </div>
+
+      <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px">Hoje</div>
+      <div class="appt scheduled" onclick="go('detalhe')">
+        <div class="time"><b>10:30</b><span>Hoje</span></div>
+        <div class="info"><b>Ana Costa</b><p>Curativo pós-operatório</p></div>
+        <span class="badge blue">Confirmado</span>
+      </div>
+      <div class="appt scheduled" onclick="go('detalhe')">
+        <div class="time"><b>14:00</b><span>Hoje</span></div>
+        <div class="info"><b>Carlos Lima</b><p>Aplicação de medicação</p></div>
+        <span class="badge amber">Pendente</span>
+      </div>
+      <div class="appt scheduled" onclick="go('detalhe')">
+        <div class="time"><b>16:30</b><span>Hoje</span></div>
+        <div class="info"><b>Beatriz Souza</b><p>Verificação de pressão</p></div>
+        <span class="badge blue">Confirmado</span>
+      </div>
+
+      <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px">Amanhã</div>
+      <div class="appt scheduled" onclick="go('detalhe')" style="opacity:.85">
+        <div class="time"><b>09:00</b><span>17/06</span></div>
+        <div class="info"><b>Roberto Dias</b><p>Coleta de exame</p></div>
+        <span class="badge gray">Agendado</span>
+      </div>
+      <div class="appt scheduled" onclick="go('detalhe')" style="opacity:.85">
+        <div class="time"><b>11:15</b><span>17/06</span></div>
+        <div class="info"><b>Lúcia Ramos</b><p>Troca de sonda</p></div>
+        <span class="badge gray">Agendado</span>
+      </div>
+    </div>
+    <nav class="bottomnav">
+      <button class="navitem" onclick="go('dashboard')"><span class="ico">🏠</span>Início</button>
+      <button class="navitem active" onclick="go('agendamentos')"><span class="ico">📅</span>Agenda</button>
+      <button class="navitem" onclick="go('meulink')"><span class="ico">🔗</span>Meu Link</button>
+      <button class="navitem" onclick="go('relatorios')"><span class="ico">📊</span>Relatórios</button>
+      <button class="navitem" onclick="go('perfil')"><span class="ico">👤</span>Perfil</button>
+    </nav>
+  </section>
+
+  <!-- ============ DETALHE AGENDAMENTO ============ -->
+  <section class="screen" id="detalhe">
+    <div class="topbar"><button class="back" onclick="go('agendamentos')">‹</button><h2>Detalhes</h2><button class="icon-btn">⋯</button></div>
+    <div class="scroll pad pad-b">
+      <div class="card center">
+        <div class="avatar lg" style="margin:0 auto 12px">JP</div>
+        <h3 style="margin:0">João Pereira</h3>
+        <p class="small muted" style="margin:4px 0 0">34 anos · Masculino · 1,78 m</p>
+        <div style="margin-top:10px"><span class="badge red">⚡ Urgência</span> <span class="badge amber">Pendente</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Problema relatado</h3>
+        <p class="small" style="margin:0;line-height:1.6">"Estou com dor abdominal intensa do lado direito há cerca de 3 horas, com enjoo. A dor piora quando pressiono a região."</p>
+      </div>
+
+      <div class="card">
+        <div class="summary-line"><span class="muted">Tipo de atendimento</span><b>Urgência domiciliar</b></div>
+        <div class="summary-line"><span class="muted">Data</span><b>Hoje, 16/06</b></div>
+        <div class="summary-line"><span class="muted">Horário</span><b>O quanto antes</b></div>
+        <div class="summary-line"><span class="muted">Endereço</span><b>Rua das Flores, 210</b></div>
+        <div class="summary-line"><span class="muted">Valor</span><b style="color:var(--green)">R$ 180,00 · Pago</b></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:6px">
+        <button class="btn ghost sm" onclick="toast('Reagendar')">Reagendar</button>
+        <button class="btn soft sm" onclick="toast('Atendimento confirmado ✓')">Confirmar</button>
+      </div>
+      <button class="btn" style="margin-top:10px" onclick="toast('Iniciando atendimento…')">▶ Iniciar atendimento</button>
+      <button class="btn sm" style="margin-top:10px;background:none;color:var(--muted)" onclick="toast('Atendimento cancelado')">Cancelar</button>
+    </div>
+  </section>
+
+  <!-- ============ NOTIFICAÇÕES ============ -->
+  <section class="screen" id="notificacoes">
+    <div class="topbar"><button class="back" onclick="go('dashboard')">‹</button><h2>Notificações</h2></div>
+    <div class="scroll pad-b">
+      <div class="notif unread"><div class="nico" style="background:var(--red-soft);color:var(--red)">⚡</div><div><b class="small">Nova urgência</b><p class="tiny muted" style="margin:2px 0">João Pereira solicitou atendimento de urgência.</p><span class="tiny muted">Agora</span></div></div>
+      <div class="notif unread"><div class="nico" style="background:var(--green-soft);color:var(--green)">💰</div><div><b class="small">Pagamento confirmado</b><p class="tiny muted" style="margin:2px 0">R$ 180,00 recebidos de João Pereira.</p><span class="tiny muted">Há 2 min</span></div></div>
+      <div class="notif"><div class="nico" style="background:var(--blue-soft);color:var(--blue)">📅</div><div><b class="small">Novo agendamento</b><p class="tiny muted" style="margin:2px 0">Ana Costa agendou para hoje às 10:30.</p><span class="tiny muted">Há 1h</span></div></div>
+      <div class="notif"><div class="nico" style="background:var(--amber-soft);color:var(--amber)">⏰</div><div><b class="small">Lembrete de consulta</b><p class="tiny muted" style="margin:2px 0">Carlos Lima às 14:00. Não esqueça!</p><span class="tiny muted">Há 3h</span></div></div>
+      <div class="notif"><div class="nico" style="background:#E7F7EE;color:#16A34A">💬</div><div><b class="small">WhatsApp enviado</b><p class="tiny muted" style="margin:2px 0">Confirmação automática enviada a Beatriz Souza.</p><span class="tiny muted">Ontem</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PERFIL ============ -->
+  <section class="screen" id="perfil">
+    <div class="topbar"><button class="back" onclick="go('dashboard')">‹</button><h2>Perfil</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="card center">
+        <div class="avatar lg" style="margin:0 auto 10px">MS</div>
+        <h3 style="margin:0">Maria Silva</h3>
+        <p class="small muted" style="margin:3px 0 0">COREN-SP 123.456 · Enfermeira Geral</p>
+        <span class="badge green" style="margin-top:8px">⭐ 4.9 · 142 atendimentos</span>
+      </div>
+
+      <div class="card" style="padding:6px 0">
+        <div class="row" style="padding:14px 18px;border-bottom:1px solid var(--line)"><span style="font-size:18px">👤</span><div style="flex:1"><b class="small">Dados pessoais</b></div><span class="muted">›</span></div>
+        <div class="row" style="padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer" onclick="go('configAtend')"><span style="font-size:18px">⚙️</span><div style="flex:1"><b class="small">Configurações de atendimento</b></div><span class="muted">›</span></div>
+        <div class="row" style="padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer" onclick="go('assinaturaGest')"><span style="font-size:18px">💳</span><div style="flex:1"><b class="small">Minha assinatura</b></div><span class="muted">›</span></div>
+        <div class="row" style="padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer" onclick="go('historico')"><span style="font-size:18px">📋</span><div style="flex:1"><b class="small">Histórico de pacientes</b></div><span class="muted">›</span></div>
+        <div class="row" style="padding:14px 18px"><span style="font-size:18px">❓</span><div style="flex:1"><b class="small">Ajuda e suporte</b></div><span class="muted">›</span></div>
+      </div>
+      <button class="btn ghost" style="margin-top:14px" onclick="go('onboarding')">Sair</button>
+    </div>
+    <nav class="bottomnav">
+      <button class="navitem" onclick="go('dashboard')"><span class="ico">🏠</span>Início</button>
+      <button class="navitem" onclick="go('agendamentos')"><span class="ico">📅</span>Agenda</button>
+      <button class="navitem" onclick="go('meulink')"><span class="ico">🔗</span>Meu Link</button>
+      <button class="navitem" onclick="go('relatorios')"><span class="ico">📊</span>Relatórios</button>
+      <button class="navitem active" onclick="go('perfil')"><span class="ico">👤</span>Perfil</button>
+    </nav>
+  </section>
+
+  <!-- ============ CONFIG ATENDIMENTO ============ -->
+  <section class="screen" id="configAtend">
+    <div class="topbar"><button class="back" onclick="go('perfil')">‹</button><h2>Atendimento</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="card">
+        <h3>Valores</h3>
+        <div class="two-col">
+          <div class="field" style="margin:0"><label>Urgência</label><input value="R$ 180,00"></div>
+          <div class="field" style="margin:0"><label>Agendamento</label><input value="R$ 120,00"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Disponibilidade</h3>
+        <div class="field"><label>Duração padrão</label><select><option>30 minutos</option><option selected>45 minutos</option><option>60 minutos</option></select></div>
+        <div class="field" style="margin:0"><label>Raio de atendimento</label><select><option>5 km</option><option selected>10 km</option><option>20 km</option></select></div>
+      </div>
+      <div class="card between">
+        <div><b class="small">Receber novos pacientes</b><p class="tiny muted" style="margin:2px 0 0">Seu link aceita solicitações</p></div>
+        <div style="width:46px;height:28px;background:var(--red);border-radius:999px;position:relative"><div style="width:22px;height:22px;background:#fff;border-radius:50%;position:absolute;top:3px;right:3px"></div></div>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="toast('Configurações salvas ✓');go('perfil')">Salvar</button>
+    </div>
+  </section>
+
+  <!-- ============ GESTÃO ASSINATURA ============ -->
+  <section class="screen" id="assinaturaGest">
+    <div class="topbar"><button class="back" onclick="go('perfil')">‹</button><h2>Minha assinatura</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="card" style="background:linear-gradient(150deg,var(--red),var(--red-dark));color:#fff;border:none">
+        <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">Plano atual</span>
+        <h1 style="margin:10px 0 2px">Trimestral</h1>
+        <p class="small" style="opacity:.9;margin:0">R$ 117 · renova em 14/09/2026</p>
+      </div>
+      <h3 style="margin-top:18px">Histórico de pagamentos</h3>
+      <div class="card" style="padding:6px 0">
+        <div class="between" style="padding:13px 18px;border-bottom:1px solid var(--line)"><div><b class="small">14/06/2026</b><p class="tiny muted" style="margin:2px 0 0">Trimestral · Cartão final 4242</p></div><span class="badge green">R$ 117,00</span></div>
+        <div class="between" style="padding:13px 18px;border-bottom:1px solid var(--line)"><div><b class="small">14/03/2026</b><p class="tiny muted" style="margin:2px 0 0">Trimestral · Cartão final 4242</p></div><span class="badge gray">R$ 117,00</span></div>
+        <div class="between" style="padding:13px 18px"><div><b class="small">14/12/2025</b><p class="tiny muted" style="margin:2px 0 0">Trimestral · Cartão final 4242</p></div><span class="badge gray">R$ 117,00</span></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn ghost sm" onclick="go('planos')">Trocar plano</button>
+        <button class="btn sm" style="background:none;color:var(--muted);border:1.5px solid var(--line)" onclick="toast('Assinatura cancelada')">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTÓRICO PACIENTES ============ -->
+  <section class="screen" id="historico">
+    <div class="topbar"><button class="back" onclick="go('perfil')">‹</button><h2>Pacientes</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="appt" onclick="go('detalhe')"><div class="avatar">JP</div><div class="info"><b>João Pereira</b><p>Última: hoje · 3 consultas</p></div><span class="muted">›</span></div>
+      <div class="appt" onclick="go('detalhe')"><div class="avatar">AC</div><div class="info"><b>Ana Costa</b><p>Última: 12/06 · 5 consultas</p></div><span class="muted">›</span></div>
+      <div class="appt" onclick="go('detalhe')"><div class="avatar">CL</div><div class="info"><b>Carlos Lima</b><p>Última: 08/06 · 2 consultas</p></div><span class="muted">›</span></div>
+      <div class="appt" onclick="go('detalhe')"><div class="avatar">BS</div><div class="info"><b>Beatriz Souza</b><p>Última: 01/06 · 7 consultas</p></div><span class="muted">›</span></div>
+      <div class="appt" onclick="go('detalhe')"><div class="avatar">RD</div><div class="info"><b>Roberto Dias</b><p>Última: 28/05 · 1 consulta</p></div><span class="muted">›</span></div>
+    </div>
+  </section>
+
+  <!-- ============ RELATÓRIOS ============ -->
+  <section class="screen" id="relatorios">
+    <div class="topbar"><button class="back" onclick="go('dashboard')">‹</button><h2>Relatórios</h2><button class="icon-btn" onclick="toast('Exportando PDF…')">⬇️</button></div>
+    <div class="scroll pad pad-b">
+      <div class="stat-grid">
+        <div class="stat accent"><div class="l">Receita do mês</div><div class="v">R$ 6.4k</div></div>
+        <div class="stat"><div class="l">Consultas</div><div class="v">38</div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Receita mensal</h3>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:8px">
+          <div style="flex:1;text-align:center"><div style="height:50%;background:var(--red-soft-2);border-radius:8px 8px 0 0"></div><span class="tiny muted">Fev</span></div>
+          <div style="flex:1;text-align:center"><div style="height:65%;background:var(--red-soft-2);border-radius:8px 8px 0 0"></div><span class="tiny muted">Mar</span></div>
+          <div style="flex:1;text-align:center"><div style="height:55%;background:var(--red-soft-2);border-radius:8px 8px 0 0"></div><span class="tiny muted">Abr</span></div>
+          <div style="flex:1;text-align:center"><div style="height:80%;background:var(--red-soft-2);border-radius:8px 8px 0 0"></div><span class="tiny muted">Mai</span></div>
+          <div style="flex:1;text-align:center"><div style="height:100%;background:var(--red);border-radius:8px 8px 0 0"></div><span class="tiny muted" style="color:var(--red);font-weight:700">Jun</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Formas de pagamento</h3>
+        <div class="summary-line"><span>💳 Cartão</span><b>58%</b></div>
+        <div class="summary-line"><span>⚡ PIX</span><b>34%</b></div>
+        <div class="summary-line"><span>💵 Dinheiro</span><b>8%</b></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="l">Taxa conversão</div><div class="v">73%</div></div>
+        <div class="stat"><div class="l">Ticket médio</div><div class="v">R$ 168</div></div>
+      </div>
+    </div>
+    <nav class="bottomnav">
+      <button class="navitem" onclick="go('dashboard')"><span class="ico">🏠</span>Início</button>
+      <button class="navitem" onclick="go('agendamentos')"><span class="ico">📅</span>Agenda</button>
+      <button class="navitem" onclick="go('meulink')"><span class="ico">🔗</span>Meu Link</button>
+      <button class="navitem active" onclick="go('relatorios')"><span class="ico">📊</span>Relatórios</button>
+      <button class="navitem" onclick="go('perfil')"><span class="ico">👤</span>Perfil</button>
+    </nav>
+  </section>
+
+  <!-- ============ [PACIENTE] FORMULÁRIO ============ -->
+  <section class="screen" id="pacForm">
+    <div class="pub-head">
+      <div class="avatar">MS</div>
+      <b style="font-size:18px;display:block">Maria Silva</b>
+      <div class="tiny" style="opacity:.9">Enfermeira · COREN-SP 123.456 · ⭐ 4.9</div>
+    </div>
+    <div class="scroll pad pad-b">
+      <h3 style="margin-top:6px">Solicitar atendimento</h3>
+      <p class="muted tiny" style="margin-top:0">Preencha seus dados para que a Maria possa te atender.</p>
+      <div class="field"><label>Seu nome</label><input placeholder="Nome completo"></div>
+      <div class="two-col">
+        <div class="field"><label>Idade</label><input placeholder="Ex: 34"></div>
+        <div class="field"><label>Altura</label><input placeholder="Ex: 1,75 m"></div>
+      </div>
+      <div class="field"><label>Descreva o problema</label><textarea placeholder="Conte o que está sentindo…"></textarea></div>
+
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">Tipo de atendimento</label>
+      <div class="seg" id="segTipo">
+        <button class="sel urgent" onclick="selTipo(this,'urgencia')">⚡ Urgência<span class="s">R$ 180 · agora</span></button>
+        <button onclick="selTipo(this,'agendar')">📅 Agendar<span class="s">R$ 120 · escolher</span></button>
+      </div>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)">
+      <button class="btn" onclick="nextPac()">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ============ [PACIENTE] ESCOLHA HORÁRIO ============ -->
+  <section class="screen" id="pacHorario">
+    <div class="topbar"><button class="back" onclick="go('pacForm')">‹</button><h2>Escolher horário</h2></div>
+    <div class="scroll pad pad-b">
+      <div id="urgenciaBox" style="display:none">
+        <div class="card center" style="background:var(--red-soft);border-color:var(--red)">
+          <div style="font-size:40px">⚡</div>
+          <h3 style="margin:8px 0 4px">Atendimento de urgência</h3>
+          <p class="small muted" style="margin:0">Próximo horário disponível</p>
+          <div style="font-size:30px;font-weight:800;color:var(--red);margin-top:8px">Hoje · 12:30</div>
+          <p class="tiny muted">Maria foi notificada e confirmará em instantes.</p>
+        </div>
+      </div>
+
+      <div id="agendarBox">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">Escolha o dia</label>
+        <div class="days">
+          <div class="day sel" onclick="selDay(this)"><b>16</b><span>Seg</span></div>
+          <div class="day" onclick="selDay(this)"><b>17</b><span>Ter</span></div>
+          <div class="day" onclick="selDay(this)"><b>18</b><span>Qua</span></div>
+          <div class="day" onclick="selDay(this)"><b>19</b><span>Qui</span></div>
+          <div class="day" onclick="selDay(this)"><b>20</b><span>Sex</span></div>
+        </div>
+        <label style="display:block;font-size:13px;font-weight:600;margin:18px 0 8px">Horários disponíveis</label>
+        <div class="slots">
+          <div class="slot off">08:00</div>
+          <div class="slot" onclick="selSlot(this)">09:00</div>
+          <div class="slot sel" onclick="selSlot(this)">10:30</div>
+          <div class="slot" onclick="selSlot(this)">11:15</div>
+          <div class="slot off">13:00</div>
+          <div class="slot" onclick="selSlot(this)">14:00</div>
+          <div class="slot" onclick="selSlot(this)">15:30</div>
+          <div class="slot" onclick="selSlot(this)">16:30</div>
+          <div class="slot" onclick="selSlot(this)">17:45</div>
+        </div>
+      </div>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)">
+      <button class="btn" onclick="go('pacPagamento')">Continuar para pagamento</button>
+    </div>
+  </section>
+
+  <!-- ============ [PACIENTE] PAGAMENTO ============ -->
+  <section class="screen" id="pacPagamento">
+    <div class="topbar"><button class="back" onclick="go('pacHorario')">‹</button><h2>Pagamento</h2></div>
+    <div class="scroll pad pad-b">
+      <div class="card">
+        <div class="summary-line"><span class="muted">Enfermeira</span><b>Maria Silva</b></div>
+        <div class="summary-line"><span class="muted">Atendimento</span><b id="payTipo">Urgência</b></div>
+        <div class="summary-line"><span class="muted">Quando</span><b id="payQuando">Hoje · 12:30</b></div>
+        <div class="summary-line total"><span>Total</span><span id="payValor">R$ 180,00</span></div>
+      </div>
+
+      <label style="display:block;font-size:13px;font-weight:600;margin:16px 0 8px">Forma de pagamento</label>
+      <div class="paym sel" onclick="selPay(this,'pix')"><span class="ico">⚡</span><div style="flex:1"><b class="small">PIX</b><p class="tiny muted" style="margin:0">Aprovação imediata</p></div><div class="check" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--red);background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">✓</div></div>
+      <div class="paym" onclick="selPay(this,'card')"><span class="ico">💳</span><div style="flex:1"><b class="small">Cartão de crédito</b><p class="tiny muted" style="margin:0">Em até 1x</p></div><div style="width:22px;height:22px;border-radius:50%;border:2px solid var(--line)"></div></div>
+
+      <div id="cardForm" style="display:none;margin-top:6px">
+        <div class="field"><label>Número do cartão</label><input placeholder="0000 0000 0000 0000"></div>
+        <div class="two-col">
+          <div class="field"><label>Validade</label><input placeholder="MM/AA"></div>
+          <div class="field"><label>CVV</label><input placeholder="123"></div>
+        </div>
+        <div class="field"><label>Nome no cartão</label><input placeholder="Como impresso"></div>
+      </div>
+
+      <div id="pixForm" style="text-align:center;margin-top:6px">
+        <div id="qrPixSlot"></div>
+        <p class="tiny muted">Escaneie o QR Code no app do seu banco</p>
+      </div>
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)">
+      <button class="btn" onclick="go('pacConfirma')">Pagar <span id="payBtnVal">R$ 180,00</span></button>
+    </div>
+  </section>
+
+  <!-- ============ [PACIENTE] CONFIRMAÇÃO ============ -->
+  <section class="screen" id="pacConfirma">
+    <div class="scroll pad center" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="success-circle">✓</div>
+      <h1>Tudo certo!</h1>
+      <p class="muted" style="margin-top:0">Seu atendimento foi confirmado. A Maria entrará em contato.</p>
+
+      <div class="card" style="text-align:left;margin-top:18px">
+        <div class="row" style="margin-bottom:12px"><div class="avatar">MS</div><div><b class="small">Maria Silva</b><p class="tiny muted" style="margin:0">COREN-SP 123.456 · ⭐ 4.9</p></div></div>
+        <div class="divider" style="margin:8px 0"></div>
+        <div class="summary-line"><span class="muted">Atendimento</span><b id="confTipo">Urgência</b></div>
+        <div class="summary-line"><span class="muted">Data e hora</span><b id="confQuando">Hoje · 12:30</b></div>
+        <div class="summary-line"><span class="muted">Valor pago</span><b style="color:var(--green)">R$ 180,00</b></div>
+        <div class="summary-line"><span class="muted">Protocolo</span><b>#AE-2026-0617</b></div>
+      </div>
+
+      <button class="btn" style="margin-top:18px" onclick="toast('Adicionado ao calendário 📅')">📅 Adicionar ao calendário</button>
+      <button class="btn sm" style="margin-top:10px;background:#25D366" onclick="toast('Abrindo WhatsApp…')">💬 Enviar no WhatsApp</button>
+      <button class="btn sm" style="margin-top:10px;background:none;color:var(--muted)" onclick="go('dashboard')">Voltar ao início</button>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+    </div><!-- /phone -->
+  </div><!-- /device-screen -->
+</div><!-- /device -->
+
+<script>
+  // ---------- Navigation ----------
+  let current = 'splash';
+  // Screens whose top area is dark/red → status bar uses white text
+  const LIGHT_SCREENS = ['splash'];
+  function setStatusTheme(id){
+    const light = LIGHT_SCREENS.includes(id);
+    document.getElementById('statusbar').classList.toggle('light', light);
+    document.getElementById('homeIndicator').classList.toggle('light', light);
+  }
+  function go(id){
+    const next = document.getElementById(id);
+    const cur = document.getElementById(current);
+    if(cur) cur.classList.remove('active');
+    next.classList.add('active');
+    const sc = next.querySelector('.scroll');
+    if(sc) sc.scrollTop = 0;
+    current = id;
+    setStatusTheme(id);
+  }
+
+  // ---------- Splash auto-advance ----------
+  setTimeout(()=>go('onboarding'), 2400);
+
+  // ---------- Toast ----------
+  let toastT;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(()=>t.classList.remove('show'),1900);
+  }
+
+  // ---------- Copy link ----------
+  function copyLink(){
+    const url = 'https://aloenfermagem.com/maria-silva';
+    if(navigator.clipboard) navigator.clipboard.writeText(url).catch(()=>{});
+    toast('Link copiado! 📋');
+  }
+
+  // ---------- Plan selection ----------
+  function selPlan(el){
+    document.querySelectorAll('.plan').forEach(p=>p.classList.remove('sel'));
+    el.classList.add('sel');
+    const map={mensal:'Mensal',trimestral:'Trimestral',anual:'Anual'};
+    document.getElementById('planName').textContent = map[el.dataset.plan];
+  }
+
+  // ---------- Chips ----------
+  function filterChip(el){
+    el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ---------- Patient flow ----------
+  let pacTipo = 'urgencia';
+  function selTipo(el,tipo){
+    pacTipo = tipo;
+    document.querySelectorAll('#segTipo button').forEach(b=>b.classList.remove('sel','urgent'));
+    el.classList.add('sel'); if(tipo==='urgencia') el.classList.add('urgent');
+  }
+  function nextPac(){
+    const valor = pacTipo==='urgencia' ? 'R$ 180,00' : 'R$ 120,00';
+    const tipoTxt = pacTipo==='urgencia' ? 'Urgência' : 'Agendamento';
+    document.getElementById('urgenciaBox').style.display = pacTipo==='urgencia'?'block':'none';
+    document.getElementById('agendarBox').style.display  = pacTipo==='urgencia'?'none':'block';
+    // sync payment screen
+    document.getElementById('payTipo').textContent = tipoTxt;
+    document.getElementById('confTipo').textContent = tipoTxt;
+    document.getElementById('payValor').textContent = valor;
+    document.getElementById('payBtnVal').textContent = valor;
+    const quando = pacTipo==='urgencia' ? 'Hoje · 12:30' : 'Seg 16/06 · 10:30';
+    document.getElementById('payQuando').textContent = quando;
+    document.getElementById('confQuando').textContent = quando;
+    document.querySelectorAll('#pacConfirma b[style*="green"]').forEach(()=>{});
+    go('pacHorario');
+  }
+  function selDay(el){el.parentNode.querySelectorAll('.day').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');}
+  function selSlot(el){el.parentNode.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');}
+  function selPay(el,type){
+    document.querySelectorAll('.paym').forEach(p=>{p.classList.remove('sel');const c=p.lastElementChild;c.style.cssText='width:22px;height:22px;border-radius:50%;border:2px solid var(--line)';c.textContent='';});
+    el.classList.add('sel');
+    const c=el.lastElementChild;c.style.cssText='width:22px;height:22px;border-radius:50%;border:2px solid var(--red);background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px';c.textContent='✓';
+    document.getElementById('cardForm').style.display = type==='card'?'block':'none';
+    document.getElementById('pixForm').style.display  = type==='pix'?'block':'none';
+  }
+
+  // ---------- Fake QR code (deterministic pattern) ----------
+  function makeQR(size){
+    const n=21, cell=size/n;
+    let rects='';
+    // deterministic pseudo-random based on index
+    for(let y=0;y<n;y++){for(let x=0;x<n;x++){
+      const seed=(x*31 + y*17 + x*y*7)%10;
+      if(seed>4) rects+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#1A1A24"/>`;
+    }}
+    // finder squares
+    function finder(ox,oy){
+      return `<rect x="${ox}" y="${oy}" width="${cell*7}" height="${cell*7}" fill="#1A1A24"/>
+              <rect x="${ox+cell}" y="${oy+cell}" width="${cell*5}" height="${cell*5}" fill="#fff"/>
+              <rect x="${ox+cell*2}" y="${oy+cell*2}" width="${cell*3}" height="${cell*3}" fill="#E11D2A"/>`;
+    }
+    return `<svg class="qr" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+      <rect width="${size}" height="${size}" fill="#fff"/>
+      ${rects}
+      ${finder(0,0)}${finder(size-cell*7,0)}${finder(0,size-cell*7)}
+    </svg>`;
+  }
+  document.getElementById('qrSlot').innerHTML = makeQR(180);
+  document.getElementById('qrPixSlot').innerHTML = makeQR(160);
+</script>
+</body>
+</html>
